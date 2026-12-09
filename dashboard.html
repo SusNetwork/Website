@@ -27,6 +27,12 @@
       background: #d9534f; color: #fff; font-size: .85rem; cursor: pointer;
     }
     button:disabled { opacity: .45; cursor: not-allowed; }
+    .container{width:min(1100px,calc(100% - 40px));margin:auto}
+    footer{border-top:1px solid #172131;padding:27px 0;color:#65748a;font-size:13px}
+    .footer-inner{display:flex;justify-content:space-between;align-items:center;gap:20px}
+    .footer-links{display:flex;align-items:center;gap:18px}
+    .footer-links a{color:#8998ab}
+    .footer-links a:hover{color:#fff}
   </style>
 </head>
 <body>
@@ -46,6 +52,17 @@
       </table>
     </div>
   </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>SusNetwork</span>
+      <div class="footer-links">
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="https://susnetwork.isroot.in/legal-notice">Legal Notice</a>
+        <a href="terms.html">Terms of Use</a>
+      </div>
+    </div>
+  </footer>
 
   <script>
     const API = 'https://api.susnetwork.isroot.in';
