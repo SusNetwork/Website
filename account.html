@@ -61,6 +61,25 @@
     .footer-links a:hover{color:#fff}
     @media(max-width:650px){.container,.nav-inner{width:min(100% - 28px,1100px)}.nav-actions{gap:12px}.nav-actions .github span{display:none}.btn{padding:7px 12px;font-size:13px}main.wrap{padding:36px 0}.account{width:min(100% - 28px,860px)}.panel{padding:20px}.profile-grid{grid-template-columns:1fr 1fr;gap:9px}.profile-item{padding:11px}.profile-item dd{font-size:14px}.danger-zone{align-items:flex-start;flex-direction:column}.footer-inner{flex-direction:column;align-items:flex-start}}
     @media(max-width:390px){.profile-grid{grid-template-columns:1fr}}
+    /* Left sidebar (Account Info / Auth tokens) */
+    #sidebar{position:fixed;left:0;top:0;bottom:0;width:230px;background:#080d16;border-right:1px solid #172131;padding:18px;display:flex;flex-direction:column;gap:26px;z-index:20}
+    #sidebar .side-section h4{color:#7d8ba0;font-size:12px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
+    #sidebar .side-btn{display:block;width:100%;text-align:left;padding:10px 12px;border:1px solid transparent;border-radius:9px;background:transparent;color:#aeb9c9;font-size:14px;font-weight:600;cursor:pointer;transition:.2s;font-family:inherit}
+    #sidebar .side-btn:hover{border-color:#25364e;color:#fff}
+    #sidebar .side-btn.active{color:#fff;background:#101b2a;border-color:#25364e}
+    main.wrap{margin-left:230px}
+    .warn-box{border:1px solid #a64449;background:rgba(166,68,73,.1);color:#ffb3b3;padding:12px 14px;border-radius:9px;font-size:14px;margin:14px 0}
+    .token-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 13px;border:1px solid #1b293c;border-radius:10px;background:#0a101a;margin-bottom:9px}
+    .token-row .token-info{min-width:0}
+    #token-once{margin:14px 0;padding:14px;border:1px solid #273c5a;border-radius:10px;background:#0a101a}
+    #token-once p{margin:0 0 6px;font-size:14px}
+    #token-once p:last-child{margin:0}
+    @media(max-width:900px){
+      main.wrap{margin-left:0}
+      #sidebar{position:static;width:100%;flex-direction:row;align-items:center;gap:14px;padding:12px;flex-wrap:wrap}
+      #sidebar .side-section h4{display:none}
+      #sidebar .side-btn{width:auto}
+    }
   </style>
 </head>
 <body>
@@ -77,6 +96,16 @@
       </div>
     </div>
   </nav>
+  <aside id="sidebar" class="sidebar">
+    <div class="side-section">
+      <h4>Account Info</h4>
+      <button id="side-account" class="side-btn active" type="button">Account Info</button>
+    </div>
+    <div class="side-section">
+      <h4>Auth tokens</h4>
+      <button id="side-tokens" class="side-btn" type="button">Auth tokens</button>
+    </div>
+  </aside>
   <main class="wrap">
     <div class="account">
       <div class="eyebrow"><span class="dot"></span> Your profile</div>
@@ -86,6 +115,14 @@
       <section id="content" hidden>
         <div class="panel">
           <div class="panel-heading"><div><h2>Account details</h2><p class="panel-intro">Your profile information and linked sign-in accounts.</p></div></div>
+          <div style="display:flex;align-items:center;gap:16px;margin-bottom:18px">
+            <div id="avatar-preview" style="width:64px;height:64px;border-radius:50%;overflow:hidden;background:#172131;border:1px solid #25364e;display:flex;align-items:center;justify-content:center;color:#7d8ba0;font-size:12px">No pic</div>
+            <form id="avatar-form" class="account-form" style="display:flex;flex-direction:column;gap:8px">
+              <label for="avatar-input" style="margin:0">Profile picture</label>
+              <input id="avatar-input" type="file" name="avatar" accept="image/png,image/jpeg,image/gif" style="font-size:13px;color:#aeb9c9">
+              <div style="display:flex;gap:10px;align-items:center"><button id="avatar-btn" class="btn primary" type="submit" style="padding:8px 14px">Upload</button><span id="avatar-msg" class="msg" role="status" aria-live="polite"></span></div>
+            </form>
+          </div>
           <dl class="profile-grid">
             <div class="profile-item"><dt>First name</dt><dd id="first_name"></dd></div>
             <div class="profile-item" id="email-dt"><dt>Email</dt><dd id="email"></dd></div>
@@ -112,6 +149,21 @@
           <div class="section-divider"></div>
           <div class="danger-zone"><div><h2>Delete account</h2><p>Permanently deletes your account, friend code and all associated data.</p></div><button id="delete-btn" class="btn danger" type="button">Delete account</button></div>
           <div class="actions"><button id="logout-btn" class="btn" type="button">Log out</button></div>
+        </div>
+      </section>
+      <section id="tokens-view" hidden>
+        <div class="panel">
+          <div class="panel-heading"><div><h2>Auth tokens</h2><p class="panel-intro">Access tokens to call the API without Cloudflare (Turnstile) checks. You can create up to 3 tokens per account; sign in, sign up and changing your friend code still require Turnstile.</p></div></div>
+          <div class="warn-box">Only use tokens with MangoCore or our official apps. Do not give your token to anyone.</div>
+          <p class="hint">Limit : 60 requests/minute per account.</p>
+          <form id="token-form" class="account-form">
+            <label for="token-name">Token name (optional)</label>
+            <input id="token-name" type="text" name="name" placeholder="ex: MangoCore" style="width:100%;padding:11px 13px;border-radius:9px;border:1px solid #25364e;background:#080d16;color:inherit;font-size:15px;font-family:inherit;transition:border-color .2s,box-shadow .2s">
+            <button id="token-create-btn" class="btn primary btn-block" type="submit" style="margin-top:14px">Create token</button>
+            <p id="token-create-msg" class="msg" role="status" aria-live="polite"></p>
+          </form>
+          <div id="token-once" hidden></div>
+          <div id="tokens-list"></div>
         </div>
       </section>
     </div>
@@ -163,6 +215,23 @@
       }
       $('first_name').textContent = r.data.first_name;
 
+      const preview = $('avatar-preview');
+      preview.textContent = 'No pic';
+      if (r.data.avatar) {
+        fetch(API + '/account/avatar', { credentials: 'include' })
+          .then(res => res.ok ? res.blob() : null)
+          .then(blob => {
+            if (!blob) return;
+            const url = URL.createObjectURL(blob);
+            preview.textContent = '';
+            const img = document.createElement('img');
+            img.src = url; img.alt = 'avatar';
+            img.style.width = '100%'; img.style.height = '100%'; img.style.objectFit = 'cover';
+            preview.appendChild(img);
+          })
+          .catch(() => {});
+      }
+
       // Compte créé via Discord : aucun e-mail utilisable, on affiche le pseudo Discord.
       if (r.data.discord_username) {
         $('discord').textContent = '@' + r.data.discord_username;
@@ -189,7 +258,9 @@
         $('change-used').hidden = false;
       }
       showGlobal('');
-      $('content').hidden = false;
+      accountLoaded = true;
+      showView(currentView);
+      loadTokens();
     }
 
     function onChangeCaptcha() { $('change-btn').disabled = false; }
@@ -229,6 +300,34 @@
       location.replace('login.html');
     });
 
+    const avatarForm = $('avatar-form');
+    if (avatarForm) {
+      avatarForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const input = $('avatar-input');
+        if (!input.files || !input.files[0]) {
+          $('avatar-msg').textContent = 'Choose an image.';
+          $('avatar-msg').className = 'msg err';
+          return;
+        }
+        const fd = new FormData();
+        fd.append('avatar', input.files[0]);
+        $('avatar-btn').disabled = true;
+        try {
+          const res = await fetch(API + '/account/avatar', { method: 'POST', credentials: 'include', body: fd });
+          const data = await res.json().catch(() => ({ message: 'Unexpected error.' }));
+          $('avatar-msg').textContent = data.message || (res.ok ? 'OK' : 'Error');
+          $('avatar-msg').className = res.ok ? 'msg ok' : 'msg err';
+          if (res.ok) { input.value = ''; load(); }
+        } catch {
+          $('avatar-msg').textContent = 'Unable to connect.';
+          $('avatar-msg').className = 'msg err';
+        } finally {
+          $('avatar-btn').disabled = false;
+        }
+      });
+    }
+
     const particles = $('particles');
     for (let i = 0; i < 70; i++) {
       const dot = document.createElement('span');
@@ -240,6 +339,91 @@
       dot.style.opacity = `${0.15 + Math.random() * 0.25}`;
       particles.appendChild(dot);
     }
+
+    // ---------- Left sidebar : Account Info / Auth tokens ----------
+    const sideAccountBtn = $('side-account');
+    const sideTokensBtn = $('side-tokens');
+    let accountLoaded = false;
+    let currentView = 'account';
+
+    function showView(name) {
+      currentView = name;
+      const account = name === 'account';
+      $('tokens-view').hidden = account;
+      $('content').hidden = !account || !accountLoaded;
+      sideAccountBtn.classList.toggle('active', account);
+      sideTokensBtn.classList.toggle('active', !account);
+    }
+
+    sideAccountBtn.addEventListener('click', () => showView('account'));
+    sideTokensBtn.addEventListener('click', () => { showView('tokens'); loadTokens(); });
+    showView('account');
+
+    // ---------- Auth tokens tab ----------
+    async function loadTokens() {
+      const list = $('tokens-list');
+      const r = await api('GET', '/account/tokens');
+      if (!r.ok) {
+        list.innerHTML = '<p class="hint">Impossible de charger les tokens.</p>';
+        return;
+      }
+      const tokens = r.data.tokens || [];
+      if (!tokens.length) {
+        list.innerHTML = '<p class="hint">Aucun token d&#39;accès pour le moment.</p>';
+        $('token-create-btn').disabled = false;
+        return;
+      }
+      list.innerHTML = '';
+      for (let i = 0; i < tokens.length; i++) {
+        const t = tokens[i];
+        const row = document.createElement('div');
+        row.className = 'token-row';
+        const info = document.createElement('div');
+        info.className = 'token-info';
+        info.textContent = (t.name || 'Token #' + (i + 1)) + ' - ' + new Date(t.created_at * 1000).toLocaleString();
+        const btn = document.createElement('button');
+        btn.className = 'btn danger';
+        btn.type = 'button';
+        btn.textContent = 'Revoke';
+        btn.addEventListener('click', async () => {
+          const rr = await api('DELETE', '/account/tokens/' + encodeURIComponent(t.hash));
+          if (!rr.ok) showGlobal(rr.data.message);
+          else await loadTokens();
+        });
+        row.appendChild(info);
+        row.appendChild(btn);
+        list.appendChild(row);
+      }
+      $('token-create-btn').disabled = tokens.length >= 3;
+    }
+
+    $('token-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nameInput = $('token-name');
+      const msg = $('token-create-msg');
+      msg.textContent = '';
+      msg.className = 'msg';
+      const r = await api('POST', '/account/tokens', { name: nameInput.value.trim() });
+      if (!r.ok) {
+        msg.textContent = r.data.message || 'Erreur';
+        msg.className = 'msg err';
+        return;
+      }
+      // Le token en clair n'est affiché qu'une seule fois.
+      const box = $('token-once');
+      box.hidden = false;
+      const p1 = document.createElement('p');
+      p1.textContent = 'Your new access token (shown only once):';
+      const p2 = document.createElement('p');
+      const code = document.createElement('code');
+      code.textContent = r.data.token;
+      p2.appendChild(code);
+      box.textContent = '';
+      box.appendChild(p1);
+      box.appendChild(p2);
+      nameInput.value = '';
+      await loadTokens();
+    });
 
     load();
   </script>
