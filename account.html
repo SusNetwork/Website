@@ -90,6 +90,9 @@
 .nav-account[hidden],.nav-account img[hidden]{display:none}
 .nav-account img{width:28px;height:28px;border-radius:50%;object-fit:cover;display:block}
 @media(max-width:650px){.nav-account{padding:3px 10px 3px 3px;font-size:13px}}
+.pw-banner{display:flex;align-items:center;justify-content:space-between;gap:16px;border:1px solid #527fbd;background:rgba(82,127,189,.14);color:#dce6f4;padding:13px 16px;border-radius:10px;font-size:14px;margin:0 0 18px}
+.pw-banner strong{color:#fff}
+@media(max-width:650px){.pw-banner{flex-direction:column;align-items:flex-start}}
 </style>
 </head>
 <body>
@@ -124,6 +127,10 @@
       <p class="sub">Manage your SusNetwork profile and friend code.</p>
       <p id="global" class="msg err" role="status" aria-live="polite"></p>
       <section id="content" hidden>
+        <div id="pw-banner" class="pw-banner" hidden>
+          <span><strong>Set password up</strong> — this account has no password yet. Add one to protect your account.</span>
+          <button id="pw-banner-btn" class="btn primary" type="button">Set password up</button>
+        </div>
         <div class="panel">
           <div class="panel-heading"><div><h2>Account details</h2><p class="panel-intro">Your profile information and linked sign-in accounts.</p></div></div>
           <div style="display:flex;align-items:center;gap:16px;margin-bottom:18px">
@@ -143,6 +150,20 @@
             <div class="profile-item"><dt>Friend code</dt><dd><span class="friend-code"><code id="friend_code"></code></span></dd></div>
             <div class="profile-item"><dt>Created on</dt><dd id="created_at"></dd></div>
           </dl>
+        </div>
+        <div class="panel" id="password-panel">
+          <div class="panel-heading"><div><h2>Password</h2><p id="pw-intro" class="panel-intro">Set a password for your account.</p></div></div>
+          <form id="pw-form" class="account-form" novalidate>
+            <div id="pw-current-wrap" hidden>
+              <label for="current_password">Current password</label>
+              <input id="current_password" type="password" name="current_password" autocomplete="current-password">
+            </div>
+            <label for="new_password">New password</label>
+            <input id="new_password" type="password" name="new_password" required minlength="8" maxlength="128" autocomplete="new-password" placeholder="At least 8 characters">
+            <div class="captcha"><div class="cf-turnstile" data-sitekey="0x4AAAAAAGJDCCWogCokObwT" data-theme="dark" data-callback="onPwCaptcha" data-expired-callback="offPwCaptcha" data-error-callback="offPwCaptcha"></div></div>
+            <button id="pw-btn" class="btn primary btn-block" type="submit" disabled>Save password</button>
+            <p id="pw-msg" class="msg" role="status" aria-live="polite"></p>
+          </form>
         </div>
         <div class="panel">
           <h2>Change friend code</h2><p class="panel-intro">Choose a new code for your friends to find you.</p>
@@ -276,6 +297,12 @@
       $('friend_code').textContent = r.data.friend_code;
       $('created_at').textContent = new Date(r.data.created_at + 'Z').toLocaleString('en-GB');
 
+      const hasPw = !!r.data.has_password;
+      $('pw-banner').hidden = hasPw;
+      $('pw-current-wrap').hidden = !hasPw;
+      $('pw-intro').textContent = hasPw ? 'Change your password. A Turnstile check is required.' : 'Set a password for your account. A Turnstile check is required.';
+      $('pw-btn').textContent = hasPw ? 'Change password' : 'Set password';
+
       if (r.data.code_changed) {
         $('change-box').hidden = true;
         $('change-used').hidden = false;
@@ -285,6 +312,39 @@
       showView(currentView);
       loadTokens();
     }
+
+    function onPwCaptcha() { $('pw-btn').disabled = false; }
+    function offPwCaptcha() { $('pw-btn').disabled = true; }
+
+    $('pw-banner-btn').addEventListener('click', () => {
+      $('password-panel').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      $('new_password').focus({ preventScroll: true });
+    });
+
+    $('pw-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = $('pw-msg');
+      msg.textContent = '';
+      msg.className = 'msg';
+      const data = {
+        current_password: $('current_password').value,
+        new_password: $('new_password').value
+      };
+      const widget = document.querySelector('#pw-form .cf-turnstile');
+      if (widget && widget.querySelector('input[name="cf-turnstile-response"]')) {
+        data['cf-turnstile-response'] = widget.querySelector('input[name="cf-turnstile-response"]').value;
+      }
+      $('pw-btn').disabled = true;
+      const r = await api('POST', '/account/password', data);
+      msg.textContent = r.data.message;
+      msg.className = r.ok ? 'msg ok' : 'msg err';
+      if (r.ok) {
+        $('current_password').value = '';
+        $('new_password').value = '';
+        load();
+      }
+      if (window.turnstile) turnstile.reset(widget);
+    });
 
     function onChangeCaptcha() { $('change-btn').disabled = false; }
     function offChangeCaptcha() { $('change-btn').disabled = true; }
