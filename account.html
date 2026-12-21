@@ -85,7 +85,12 @@
       #sidebar .side-section h4{display:none}
       #sidebar .side-btn{width:auto}
     }
-  </style>
+  .nav-account{display:flex;align-items:center;gap:10px;padding:4px 12px 4px 4px;border:1px solid #25364e;border-radius:999px;color:#dce6f4;font-size:14px;font-weight:600;transition:.2s}
+.nav-account:hover{border-color:#527fbd;color:#fff}
+.nav-account[hidden],.nav-account img[hidden]{display:none}
+.nav-account img{width:28px;height:28px;border-radius:50%;object-fit:cover;display:block}
+@media(max-width:650px){.nav-account{padding:3px 10px 3px 3px;font-size:13px}}
+</style>
 </head>
 <body>
   <div id="particles" aria-hidden="true"></div>
@@ -96,6 +101,7 @@
         <a class="github" href="https://github.com/SusNetwork" target="_blank" rel="noopener noreferrer" aria-label="SusNetwork on GitHub">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 8.36 22.9c.58.1.79-.25.79-.56v-2.18c-3.22.7-3.9-1.37-3.9-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.57-.29-5.27-1.29-5.27-5.73 0-1.27.45-2.3 1.19-3.11-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.18 1.19a11.1 11.1 0 0 1 5.79 0c2.21-1.5 3.18-1.19 3.18-1.19.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.11 0 4.45-2.71 5.43-5.29 5.72.41.36.78 1.07.78 2.16v3.2c0 .31.21.67.8.55A11.5 11.5 0 0 0 12 .5Z"/></svg><span>GitHub</span>
         </a>
+        <a id="nav-account" class="nav-account" href="/account" hidden><img id="nav-avatar" alt="" hidden><span id="nav-name"></span></a>
         <a class="btn" href="login.html">Log In</a>
         <a class="btn primary" href="signup.html">Sign Up</a>
       </div>
@@ -444,5 +450,27 @@
 
     load();
   </script>
+<script>
+  (async () => {
+    const link = document.getElementById('nav-account');
+    if (!link) return;
+    try {
+      const res = await fetch('https://api.susnetwork.isroot.in/account', { credentials: 'include' });
+      if (!res.ok) return;
+      const data = await res.json();
+      document.getElementById('nav-name').textContent = data.first_name || '';
+      if (data.avatar) {
+        const imgRes = await fetch('https://api.susnetwork.isroot.in/account/avatar', { credentials: 'include' });
+        if (imgRes.ok) {
+          const img = document.getElementById('nav-avatar');
+          img.src = URL.createObjectURL(await imgRes.blob());
+          img.hidden = false;
+        }
+      }
+      document.querySelectorAll('.nav-actions a.btn').forEach((a) => { a.style.display = 'none'; });
+      link.hidden = false;
+    } catch {}
+  })();
+</script>
 </body>
 </html>
