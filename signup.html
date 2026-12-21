@@ -104,6 +104,11 @@
 </style>
 </head>
 <body>
+  <script>
+    fetch('https://api.susnetwork.isroot.in/account', { credentials: 'include' })
+      .then((res) => { if (res.ok) location.replace('account.html'); })
+      .catch(() => {});
+  </script>
   <div id="particles" aria-hidden="true"></div>
 
   <nav>
@@ -189,7 +194,7 @@
           <button id="btn" class="btn primary btn-block" type="submit" disabled>Create account</button>
           <p id="msg" role="status"></p>
           <p class="legal">By creating an account, you accept our
-            <a href="terms.html">Terms</a> &amp; <a href="privacy-policy.html">Privacy policy</a>.</p>
+            <a href="https://susnetwork.isroot.in/terms">Terms</a> &amp; <a href="https://susnetwork.isroot.in/privacy-policy">Privacy policy</a>.</p>
         </form>
       </section>
     </div>
@@ -207,9 +212,9 @@
         </a>
       </div>
       <div class="footer-links">
-        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="https://susnetwork.isroot.in/privacy-policy">Privacy Policy</a>
         <a href="https://susnetwork.isroot.in/legal-notice">Legal Notice</a>
-        <a href="terms.html">Terms of Use</a>
+        <a href="https://susnetwork.isroot.in/terms">Terms of Use</a>
         <a class="github" href="https://github.com/SusNetwork" target="_blank" rel="noopener noreferrer">View on GitHub →</a>
       </div>
     </div>

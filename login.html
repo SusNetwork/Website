@@ -95,6 +95,11 @@
 </style>
 </head>
 <body>
+  <script>
+    fetch('https://api.susnetwork.isroot.in/account', { credentials: 'include' })
+      .then((res) => { if (res.ok) location.replace('account.html'); })
+      .catch(() => {});
+  </script>
   <div id="particles" aria-hidden="true"></div>
 
   <nav>
@@ -171,9 +176,9 @@
         </a>
       </div>
       <div class="footer-links">
-        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="https://susnetwork.isroot.in/privacy-policy">Privacy Policy</a>
         <a href="https://susnetwork.isroot.in/legal-notice">Legal Notice</a>
-        <a href="terms.html">Terms of Use</a>
+        <a href="https://susnetwork.isroot.in/terms">Terms of Use</a>
         <a class="github" href="https://github.com/SusNetwork" target="_blank" rel="noopener noreferrer">View on GitHub →</a>
       </div>
     </div>

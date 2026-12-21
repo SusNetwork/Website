@@ -67,23 +67,31 @@
     @media(max-width:650px){.container,.nav-inner{width:min(100% - 28px,1100px)}.nav-actions{gap:12px}.nav-actions .github span{display:none}.btn{padding:7px 12px;font-size:13px}main.wrap{padding:36px 0}.account{width:min(100% - 28px,860px)}.panel{padding:20px}.profile-grid{grid-template-columns:1fr 1fr;gap:9px}.profile-item{padding:11px}.profile-item dd{font-size:14px}.danger-zone{align-items:flex-start;flex-direction:column}.footer-inner{flex-direction:column;align-items:flex-start}}
     @media(max-width:390px){.profile-grid{grid-template-columns:1fr}}
     /* Left sidebar (Account Info / Auth tokens) */
-    #sidebar{position:fixed;left:0;top:0;bottom:0;width:230px;background:#080d16;border-right:1px solid #172131;padding:18px;display:flex;flex-direction:column;gap:26px;z-index:20}
+    #sidebar{position:fixed;left:0;top:0;bottom:0;width:230px;background:#080d16;border-right:1px solid #172131;padding:18px;display:flex;flex-direction:column;gap:26px;z-index:20;transition:transform .25s ease}
     #sidebar .side-section h4{color:#7d8ba0;font-size:12px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
     #sidebar .side-btn{display:block;width:100%;text-align:left;padding:10px 12px;border:1px solid transparent;border-radius:9px;background:transparent;color:#aeb9c9;font-size:14px;font-weight:600;cursor:pointer;transition:.2s;font-family:inherit}
     #sidebar .side-btn:hover{border-color:#25364e;color:#fff}
     #sidebar .side-btn.active{color:#fff;background:#101b2a;border-color:#25364e}
-    main.wrap{margin-left:230px}
+    main.wrap{margin-left:230px;transition:margin-left .25s ease}
     .warn-box{border:1px solid #a64449;background:rgba(166,68,73,.1);color:#ffb3b3;padding:12px 14px;border-radius:9px;font-size:14px;margin:14px 0}
     .token-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 13px;border:1px solid #1b293c;border-radius:10px;background:#0a101a;margin-bottom:9px}
     .token-row .token-info{min-width:0}
     #token-once{margin:14px 0;padding:14px;border:1px solid #273c5a;border-radius:10px;background:#0a101a}
     #token-once p{margin:0 0 6px;font-size:14px}
     #token-once p:last-child{margin:0}
+    .menu-toggle{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;padding:0;border:1px solid #25364e;border-radius:9px;background:transparent;color:#dce6f4;cursor:pointer;transition:border-color .2s,color .2s,transform .15s;flex:none}
+    .menu-toggle:hover{border-color:#527fbd;color:#fff}
+    .menu-toggle:active{transform:scale(.92)}
+    .menu-toggle svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+    #sidebar-show{position:fixed;left:14px;top:14px;z-index:30;background:#0c131e}
+    body.sidebar-hidden #sidebar{transform:translateX(-100%)}
+    body.sidebar-hidden main.wrap{margin-left:0}
     @media(max-width:900px){
       main.wrap{margin-left:0}
       #sidebar{position:static;width:100%;flex-direction:row;align-items:center;gap:14px;padding:12px;flex-wrap:wrap}
       #sidebar .side-section h4{display:none}
       #sidebar .side-btn{width:auto}
+      body.sidebar-hidden #sidebar{display:none}
     }
   .nav-account{display:flex;align-items:center;gap:10px;padding:4px 12px 4px 4px;border:1px solid #25364e;border-radius:999px;color:#dce6f4;font-size:14px;font-weight:600;transition:.2s}
 .nav-account:hover{border-color:#527fbd;color:#fff}
@@ -111,6 +119,7 @@
     </div>
   </nav>
   <aside id="sidebar" class="sidebar">
+    <button id="sidebar-toggle" class="menu-toggle" type="button" aria-label="Hide sidebar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     <div class="side-section">
       <h4>Account Info</h4>
       <button id="side-account" class="side-btn active" type="button">Account Info</button>
@@ -120,6 +129,7 @@
       <button id="side-tokens" class="side-btn" type="button">Auth tokens</button>
     </div>
   </aside>
+  <button id="sidebar-show" class="menu-toggle" type="button" aria-label="Show sidebar" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   <main class="wrap">
     <div class="account">
       <div class="eyebrow"><span class="dot"></span> Your profile</div>
@@ -212,9 +222,9 @@
         </a>
       </div>
       <div class="footer-links">
-        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="https://susnetwork.isroot.in/privacy-policy">Privacy Policy</a>
         <a href="https://susnetwork.isroot.in/legal-notice">Legal Notice</a>
-        <a href="terms.html">Terms of Use</a>
+        <a href="https://susnetwork.isroot.in/terms">Terms of Use</a>
         <a class="github" href="https://github.com/SusNetwork" target="_blank" rel="noopener noreferrer">View on GitHub →</a>
       </div>
     </div>
@@ -441,6 +451,14 @@
     sideAccountBtn.addEventListener('click', () => showView('account'));
     sideTokensBtn.addEventListener('click', () => { showView('tokens'); loadTokens(); });
     showView('account');
+
+    const sidebarShow = $('sidebar-show');
+    function setSidebar(hidden) {
+      document.body.classList.toggle('sidebar-hidden', hidden);
+      sidebarShow.hidden = !hidden;
+    }
+    $('sidebar-toggle').addEventListener('click', () => setSidebar(true));
+    sidebarShow.addEventListener('click', () => setSidebar(false));
 
     // ---------- Auth tokens tab ----------
     async function loadTokens() {
