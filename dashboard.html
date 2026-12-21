@@ -38,6 +38,26 @@
     .footer-links{display:flex;align-items:center;gap:18px}
     .footer-links a{color:#8998ab}
     .footer-links a:hover{color:#fff}
+    .row-actions{display:flex;gap:6px}
+    .btn-ban{background:#3b6fb5}
+    .btn-ban:hover{background:#4b7fc5}
+    .btn-secondary{background:#2a3140}
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:1rem;z-index:50}
+    .modal[hidden]{display:none}
+    .modal-box{width:min(460px,100%);background:#171a21;border:1px solid #262b36;border-radius:12px;padding:1.3rem}
+    .modal-box h2{margin:0 0 .3rem;font-size:1.15rem}
+    .modal-sub{margin:0 0 .9rem;color:#9aa3b2;font-size:.88rem}
+    .modal-box label{display:block;margin:.7rem 0 .3rem;color:#9aa3b2;font-size:.85rem}
+    .modal-box input[type=text],.modal-box textarea,.modal-box input[type=number],.modal-box select{width:100%;padding:.5rem .6rem;border:1px solid #262b36;border-radius:6px;background:#0f1115;color:#e6e6e6;font-family:inherit;font-size:.9rem}
+    .modal-box textarea{resize:vertical}
+    .modal-box .check{display:flex;align-items:center;gap:.5rem;margin-top:.9rem;color:#e6e6e6}
+    .modal-box .check input{width:auto}
+    .duration-row{display:flex;gap:8px}
+    .duration-row input{flex:1}
+    .duration-row select{width:auto}
+    .modal-msg{min-height:1.2em;margin:.7rem 0 0;font-size:.88rem}
+    .modal-msg.err{color:#ff7b7b}
+    .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:1rem}
     @media(max-width:650px){
       .footer-inner{flex-direction:column;align-items:flex-start;gap:14px}
     }
@@ -60,6 +80,31 @@
       </table>
     </div>
   </main>
+
+  <div id="ban-modal" class="modal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="ban-title">
+      <h2 id="ban-title">Ban account</h2>
+      <p id="ban-target" class="modal-sub"></p>
+      <label for="ban-reason">Reason</label>
+      <input id="ban-reason" type="text" placeholder="racism">
+      <label for="ban-description">Description</label>
+      <textarea id="ban-description" rows="3" placeholder="This account was used to send racist messages in lobbies."></textarea>
+      <label class="check"><input id="ban-permanent" type="checkbox"> Permanent</label>
+      <div id="ban-duration-wrap">
+        <label for="ban-duration">Duration</label>
+        <div class="duration-row">
+          <input id="ban-duration" type="number" min="1" value="7">
+          <select id="ban-unit"><option value="3600">Hours</option><option value="86400" selected>Days</option></select>
+        </div>
+      </div>
+      <p id="ban-msg" class="modal-msg"></p>
+      <div class="modal-actions">
+        <button id="ban-cancel" type="button" class="btn-secondary">Cancel</button>
+        <button id="ban-submit" type="button">Ban</button>
+      </div>
+    </div>
+  </div>
+
 
   <footer>
     <div class="container footer-inner">
@@ -129,11 +174,20 @@
         tr.appendChild(cell(new Date(r.created_at + 'Z').toLocaleString('en-GB')));
 
         const act = document.createElement('td');
+        const actions = document.createElement('div');
+        actions.className = 'row-actions';
+        const banBtn = document.createElement('button');
+        banBtn.type = 'button';
+        banBtn.className = 'btn-ban';
+        banBtn.textContent = 'Ban';
+        banBtn.addEventListener('click', () => openBan(r.id, r.email));
+        actions.appendChild(banBtn);
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.textContent = 'Delete';
         btn.addEventListener('click', () => remove(r.id, r.email));
-        act.appendChild(btn);
+        actions.appendChild(btn);
+        act.appendChild(actions);
         tr.appendChild(act);
 
         tbody.appendChild(tr);
@@ -169,6 +223,68 @@
       showMsg(json.message, res.ok);
       if (res.ok) load();
     }
+
+    const banModal = document.getElementById('ban-modal');
+    const banPermanent = document.getElementById('ban-permanent');
+    const banDurationWrap = document.getElementById('ban-duration-wrap');
+    let banAccountId = null;
+
+    function openBan(id, email) {
+      banAccountId = id;
+      document.getElementById('ban-target').textContent = email;
+      document.getElementById('ban-reason').value = '';
+      document.getElementById('ban-description').value = '';
+      banPermanent.checked = false;
+      document.getElementById('ban-duration').value = '7';
+      document.getElementById('ban-unit').value = '86400';
+      document.getElementById('ban-msg').textContent = '';
+      document.getElementById('ban-msg').className = 'modal-msg';
+      banDurationWrap.hidden = false;
+      banModal.hidden = false;
+      document.getElementById('ban-reason').focus();
+    }
+
+    function closeBan() {
+      banModal.hidden = true;
+      banAccountId = null;
+    }
+
+    banPermanent.addEventListener('change', () => { banDurationWrap.hidden = banPermanent.checked; });
+    document.getElementById('ban-cancel').addEventListener('click', closeBan);
+    document.getElementById('ban-submit').addEventListener('click', async () => {
+      if (banAccountId === null) return;
+      const msg = document.getElementById('ban-msg');
+      const reason = document.getElementById('ban-reason').value.trim();
+      const description = document.getElementById('ban-description').value.trim();
+      const permanent = banPermanent.checked;
+      const amount = Number(document.getElementById('ban-duration').value);
+      const unit = Number(document.getElementById('ban-unit').value);
+      if (!reason || !description) {
+        msg.textContent = 'Reason and description are required.';
+        msg.className = 'modal-msg err';
+        return;
+      }
+      if (!permanent && (!(amount > 0) || !(unit > 0))) {
+        msg.textContent = 'Enter a positive duration.';
+        msg.className = 'modal-msg err';
+        return;
+      }
+      const res = await fetch(API + '/admin/accounts/' + encodeURIComponent(banAccountId) + '/ban', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reason, description, permanent, duration: permanent ? 0 : Math.round(amount * unit) }),
+      });
+      const json = await res.json().catch(() => ({ message: 'Unexpected error.' }));
+      if (!res.ok) {
+        msg.textContent = json.message || 'Error.';
+        msg.className = 'modal-msg err';
+        return;
+      }
+      closeBan();
+      showMsg(json.message, true);
+      load();
+    });
 
     load();
   </script>
