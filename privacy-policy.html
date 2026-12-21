@@ -9,19 +9,14 @@
 *{box-sizing:border-box;margin:0;padding:0}
 #particles{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 .particle{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:.32;box-shadow:0 0 7px rgba(255,255,255,.45);animation:moveParticle linear infinite}
-@keyframes moveParticle{
-  0%{transform:translateX(-12vw);opacity:0}
-  8%{opacity:.32}
-  92%{opacity:.32}
-  100%{transform:translateX(112vw);opacity:0}
-}
-
-body{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#080d16;color:#e8eef7;line-height:1.6}
-a{text-decoration:none;color:inherit}
+@keyframes moveParticle{0%{transform:translateX(-12vw);opacity:0}8%{opacity:.32}92%{opacity:.32}100%{transform:translateX(112vw);opacity:0}}
+body{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#080d16;color:#e8eef7;line-height:1.7;min-height:100vh;display:flex;flex-direction:column}
+a{color:#86a6d4;text-decoration:none}
+a:hover{color:#fff}
 .container{width:min(1100px,calc(100% - 40px));margin:auto}
 nav{height:72px;border-bottom:1px solid #172131;background:#080d16;display:flex;align-items:center}
 .nav-inner{display:flex;align-items:center;justify-content:space-between;width:min(1100px,calc(100% - 40px));margin:auto}
-.brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:19px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:19px;color:#e8eef7}
 .brand img{width:36px;height:36px;border-radius:9px}
 .nav-actions{display:flex;align-items:center;gap:18px}
 .github{display:flex;align-items:center;gap:8px;color:#aeb9c9;font-size:14px;transition:.2s}
@@ -31,44 +26,29 @@ nav{height:72px;border-bottom:1px solid #172131;background:#080d16;display:flex;
 .btn:hover{border-color:#527fbd;color:#fff}
 .btn.primary{background:#527fbd;border-color:#527fbd;color:#fff}
 .btn.primary:hover{background:#6a92cc;border-color:#6a92cc}
-.hero{padding:110px 0 60px;max-width:760px}
-.eyebrow{display:inline-flex;align-items:center;gap:8px;color:#7f9bc2;font-size:13px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;margin-bottom:22px}
+main{flex:1;padding:70px 0 90px}
+.doc{width:min(760px,calc(100% - 40px));margin:auto}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;color:#7f9bc2;font-size:13px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;margin-bottom:14px}
 .dot{width:7px;height:7px;border-radius:50%;background:#5c8bd8}
-h1{font-size:clamp(44px,8vw,78px);line-height:.98;letter-spacing:-.055em;color:#fff;margin-bottom:25px}
-.hero p{font-size:18px;color:#9eabbc;max-width:650px}
-.updated{margin-top:14px;font-size:14px;color:#68788f}
-section{padding:30px 0 60px}
-.section-title{font-size:13px;text-transform:uppercase;letter-spacing:.1em;color:#73839a;font-weight:700;margin-bottom:22px}
-.card{border:1px solid #172131;background:#0c131e;border-radius:14px;padding:27px;margin-bottom:14px;transition:border-color .2s,transform .2s}
-.card:hover{border-color:#2b3c55;transform:translateY(-2px)}
-.card h2{font-size:17px;color:#f1f5fa;margin-bottom:12px}
-.card p{font-size:14px;color:#8998ab;margin-bottom:10px}
-.card p:last-child,.card ul:last-child{margin-bottom:0}
-.card ul{font-size:14px;color:#8998ab;margin-left:20px}
-.card li{margin-bottom:6px}
-.card a{color:#86a6d4}
-.card a:hover{color:#fff;text-decoration:underline}
-.highlight{color:#c9d9ee}
-.placeholder{color:#e0b26a;background:#1a1608;border-radius:4px;padding:0 4px}
+h1{font-size:clamp(34px,6vw,50px);line-height:1.05;letter-spacing:-.04em;color:#fff;margin-bottom:12px}
+.updated{color:#68788f;font-size:14px;margin-bottom:34px}
+h2{font-size:21px;color:#f1f5fa;margin:38px 0 10px;padding-top:24px;border-top:1px solid #172131}
+p{color:#b3bfcf;margin-bottom:12px;font-size:15px}
+ul{color:#b3bfcf;font-size:15px;margin:6px 0 14px 22px}
+li{margin-bottom:6px}
+strong{color:#e8eef7}
+.note{background:#0c131e;border:1px solid #172131;border-radius:12px;padding:16px 18px;margin:18px 0;font-size:14px;color:#9eabbc}
 footer{border-top:1px solid #172131;padding:27px 0;color:#65748a;font-size:13px}
-.footer-inner{display:flex;justify-content:space-between;align-items:center;gap:20px}
-.footer-links{display:flex;align-items:center;gap:16px}
+.footer-inner{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px}
+.footer-links{display:flex;gap:18px}
 .footer-links a{color:#8998ab;transition:.2s}
 .footer-links a:hover{color:#fff}
-.socials{display:flex;align-items:center;gap:14px}
-.social{color:#65748a;transition:.2s}
-.social:hover{color:#fff}
-.social svg{display:block;width:20px;height:20px;fill:currentColor}
-.disclaimer{width:100%;margin-top:18px;padding-top:16px;border-top:1px solid #172131;color:#56657a;font-size:12px;line-height:1.5}
 @media(max-width:650px){
 .container,.nav-inner{width:min(100% - 28px,1100px)}
 .nav-actions{gap:12px}
 .nav-actions .github span{display:none}
 .btn{padding:7px 12px;font-size:13px}
-.hero{padding:75px 0 45px}
-h1{font-size:51px}
-.card{padding:20px}
-.footer-inner{flex-direction:column;align-items:flex-start}
+main{padding:45px 0 60px}
 }
 </style>
 </head>
@@ -91,124 +71,93 @@ h1{font-size:51px}
   </div>
 </nav>
 
-<main class="container">
-  <header class="hero">
-    <div class="eyebrow"><span class="dot"></span> Legal</div>
-    <h1>Privacy Policy</h1>
-    <p>This policy explains what personal data SusNetwork collects when you create an account, log in or use the website, how we use it, and your rights. We collect as little as possible.</p>
-    <p class="updated">Last updated: 04/12/2026</p>
-  </header>
+<main class="doc">
+  <div class="eyebrow"><span class="dot"></span> Legal</div>
+  <h1>Privacy Policy</h1>
+  <p class="updated">Last updated: 21/12/2026</p>
 
-  <section>
-    <article class="card">
-      <h2>1. Who we are</h2>
-      <p>SusNetwork is a private Among Us server project. For any privacy question or request, contact us at internet_zzb10x@ik.me.</p>
-    </article>
+  <p>This policy explains what personal data SusNetwork collects when you create an account, log in or use the website, how we use it, and your rights. We collect as little as possible.</p>
 
-    <article class="card">
-      <h2>2. Data we collect</h2>
-      <ul>
-          <li><strong>Email address</strong>, for accounts created with an email. Used to log you in and to send your confirmation and login links. Accounts created with TikTok have no email address.</li>
-          <li><strong>TikTok identifier and display name</strong>, for accounts created or logged in with TikTok. We store TikTok's <code>open_id</code> to recognise your account. We do not receive your TikTok email address.</li>
-          <li><strong>First name</strong>, shown on your account page.</li>
-          <li><strong>FriendCode</strong>, the code you choose (for example <code>name#1234</code>), and whether you have already changed it.</li>
-          <li><strong>Account creation date</strong>.</li>
-          <li><strong>Security data</strong>: login links and session tokens are never stored in plain text. We store only their SHA-256 hash, with their expiry date.</li>
-          <li><strong>Technical logs</strong>: the server keeps request logs (HTTP method, page path, response status, duration and IP address). Query strings, request bodies and tokens are not logged.</li>
-          <li><strong>Web server logs</strong>: the nginx server that routes requests keeps IP addresses in its access logs. These logs are purged regularly and are not consulted.</li>
-        </ul>
-        <p>We do not collect passwords, payment details or your age beyond the confirmation that you are at least 15 years old.</p>
-    </article>
+  <h2>1. Who we are</h2>
+  <p>SusNetwork is a private Among Us server project. For any privacy question or request, contact us at internet_zzb10x@ik.me.</p>
 
-    <article class="card">
-      <h2>3. Why we use it</h2>
-      <ul>
-          <li>To create and manage your account, and to let you log in with a single-use link.</li>
-          <li>To keep your FriendCode unique.</li>
-          <li>To send you the emails that the service needs (confirmation, login link).</li>
-          <li>To protect the service against abuse, bots and attacks, and to diagnose technical problems.</li>
-        </ul>
-    </article>
+  <h2>2. Data we collect</h2>
+  <ul>
+    <li><strong>Email address</strong>, for accounts created with an email. Used to log you in and to send your confirmation and login links. Accounts created with TikTok have no email address.</li>
+    <li><strong>TikTok identifier and display name</strong>, for accounts created or logged in with TikTok. We store TikTok's <code>open_id</code> to recognise your account. We do not receive your TikTok email address.</li>
+    <li><strong>Password</strong>: stored only as a salted PBKDF2 hash. We never store your password in plain text. Used to log in and to use the Among Us sign-in API.</li>
+    <li><strong>First name</strong>, shown on your account page.</li>
+    <li><strong>FriendCode</strong>, the code you choose (for example <code>name#1234</code>), and whether you have already changed it.</li>
+    <li><strong>Account identifier (PUID)</strong>: a random 32-character identifier linked to your account for the Among Us server API. It identifies your account but cannot be used to log in.</li>
+    <li><strong>Account creation date</strong>.</li>
+    <li><strong>Security data</strong>: login links, session tokens, API tokens and Among Us sign-in tokens are never stored in plain text. We store only their SHA-256 hash, with their expiry date.</li>
+    <li><strong>IP address</strong>: we collect your IP address when you create an account and when you use the sign-in forms, to prevent bots and abuse. We delete it every day. Days are counted in French time (Europe/Paris).</li>
+    <li><strong>Technical logs</strong>: the server keeps request logs (HTTP method, page path, response status, duration and IP address). Query strings, request bodies and tokens are not logged.</li>
+    <li><strong>Web server logs</strong>: the nginx server that routes requests keeps IP addresses in its access logs. These logs are purged every day and are not consulted.</li>
+  </ul>
+  <p>We do not collect payment details or your age beyond the confirmation that you are at least 15 years old.</p>
 
-    <article class="card">
-      <h2>4. Cookies</h2>
-      <p>SusNetwork uses one cookie, <code>sn_session</code>, which keeps you logged in. It is strictly necessary for the service. It is <code>HttpOnly</code>, <code>Secure</code> and <code>SameSite=Lax</code>, and it lasts 30 days by default. We do not use advertising or tracking cookies.</p>
-    </article>
+  <h2>3. Why we use it</h2>
+  <ul>
+    <li>To create and manage your account, and to let you log in with your password or with a single-use link.</li>
+    <li>To keep your FriendCode unique.</li>
+    <li>To send you the emails that the service needs (confirmation, login link).</li>
+    <li>To protect the service against abuse, bots and attacks, and to diagnose technical problems. Your IP address is used for this, and it is deleted every day (French time, Europe/Paris).</li>
+  </ul>
 
-    <article class="card">
-      <h2>5. Third parties</h2>
-      <ul>
-          <li><strong>Cloudflare Turnstile</strong> checks that a real person is using the forms. It processes data according to its own privacy policy.</li>
-          <li><strong>TikTok</strong>, if you sign in with TikTok. TikTok shares your identifier and display name with us, and processes your data according to its own privacy policy.</li>
-          <li><strong>Email delivery</strong>: our confirmation and login emails are sent through our own mail server, which relays them through a third-party email provider.</li>
-          <li><strong>Hosting</strong>: the service runs on hardware we operate ourselves.</li>
-        </ul>
-        <p>We do not sell your data.</p>
-    </article>
+  <h2>4. Cookies</h2>
+  <p>SusNetwork uses one cookie, <code>sn_session</code>, which keeps you logged in. It is strictly necessary for the service. It is <code>HttpOnly</code>, <code>Secure</code> and <code>SameSite=Lax</code>, and it lasts 30 days by default. We do not use advertising or tracking cookies.</p>
 
-    <article class="card">
-      <h2>6. How long we keep it</h2>
-      <ul>
-          <li>Account data: until you delete your account, or until we delete it for a rule violation.</li>
-          <li>Login links: 15 minutes, then they are unusable.</li>
-          <li>TikTok sign-up in progress: 15 minutes. If you do not choose a FriendCode in that time, the TikTok details are deleted.</li>
-          <li>Sessions: 30 days by default, or until you log out.</li>
-          <li>Technical logs and web server IP logs: purged regularly, usually after 7 days.</li>
-        </ul>
-    </article>
+  <h2>5. Third parties</h2>
+  <ul>
+    <li><strong>Cloudflare Turnstile</strong> checks that a real person is using the forms. It processes data according to its own privacy policy.</li>
+    <li><strong>TikTok</strong>, if you sign in with TikTok. TikTok shares your identifier and display name with us, and processes your data according to its own privacy policy.</li>
+    <li><strong>Email delivery</strong>: our confirmation and login emails are sent through our own mail server, which relays them through a third-party email provider.</li>
+    <li><strong>Hosting</strong>: the service runs on hardware we operate ourselves.</li>
+  </ul>
+  <p>We do not sell your data.</p>
 
-    <article class="card">
-      <h2>7. Your rights</h2>
-      <ul>
-          <li><strong>Access and portability</strong>: your account page shows your data. For anything else, contact us.</li>
-          <li><strong>Correction</strong>: you can change your FriendCode once from your account page.</li>
-          <li><strong>Deletion</strong>: the Delete my account button on your account page permanently erases your account and all its data.</li>
-          <li><strong>Objection and restriction</strong>: contact us at contact@susnetwork.isroot.in or internet_zzb10x@ik.me.</li>
-          <li><strong>Complaint</strong>: you may lodge a complaint with the CNIL, the French data protection authority, at cnil.fr.</li>
-        </ul>
-    </article>
+  <h2>6. How long we keep it</h2>
+  <ul>
+    <li>Account data: until you delete your account, or until we delete it for a rule violation.</li>
+    <li>Login links: 15 minutes, then they are unusable.</li>
+    <li>TikTok sign-up in progress: 15 minutes. If you do not choose a FriendCode in that time, the TikTok details are deleted.</li>
+    <li>Sessions: 30 days by default, or until you log out.</li>
+    <li>IP addresses (bot protection, failed sign-in attempts and web server logs): deleted every day, counted in French time (Europe/Paris).</li>
+    <li>Other technical log fields: purged regularly, usually after 7 days.</li>
+  </ul>
 
-    <article class="card">
-      <h2>8. Security</h2>
-      <p>The service is served over HTTPS. Tokens are hashed, and the admin area is only reachable by the admin account. No system is perfectly secure, so we cannot guarantee absolute protection.</p>
-    </article>
+  <h2>7. Your rights</h2>
+  <ul>
+    <li><strong>Access and portability</strong>: your account page shows your data. For anything else, contact us.</li>
+    <li><strong>Correction</strong>: you can change your FriendCode once from your account page.</li>
+    <li><strong>Deletion</strong>: the Delete my account button on your account page permanently erases your account and all its data.</li>
+    <li><strong>Objection and restriction</strong>: contact us at contact@susnetwork.isroot.in or internet_zzb10x@ik.me.</li>
+    <li><strong>Complaint</strong>: you may lodge a complaint with the CNIL, the French data protection authority, at cnil.fr.</li>
+  </ul>
 
-    <article class="card">
-      <h2>9. Children</h2>
-      <p>SusNetwork is for people aged 15 and over. If we learn that an account belongs to someone younger, we delete it.</p>
-    </article>
+  <h2>8. Security</h2>
+  <p>The service is served over HTTPS. Passwords are stored as salted PBKDF2 hashes, tokens are hashed, and the admin area is only reachable by the admin account. No system is perfectly secure, so we cannot guarantee absolute protection.</p>
 
-    <article class="card">
-      <h2>10. Changes</h2>
-      <p>We may update this policy. The date above shows the latest version.</p>
+  <h2>9. Children</h2>
+  <p>SusNetwork is for people aged 15 and over. If we learn that an account belongs to someone younger, we delete it.</p>
 
-        <div class="note">SusNetwork is not affiliated with Innersloth LLC or the Among Us franchise. Among Us and all related elements belong to their respective owners.</div>
-    </article>
-  </section>
+  <h2>10. Changes</h2>
+  <p>We may update this policy. The date above shows the latest version.</p>
+
+  <div class="note">SusNetwork is not affiliated with Innersloth LLC or the Among Us franchise. Among Us and all related elements belong to their respective owners.</div>
 </main>
 
 <footer>
-    <div class="container footer-inner">
-      <span>SusNetwork</span>
-      <div class="socials">
-        <a class="social" href="https://youtube.com/@OfficialSusNetwork" target="_blank" rel="noopener noreferrer" aria-label="SusNetwork on YouTube">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8ZM9.6 15.6V8.4l6.2 3.6-6.2 3.6Z"/></svg>
-        </a>
-        <a class="social" href="https://tiktok.com/@thesusnetwork" target="_blank" rel="noopener noreferrer" aria-label="SusNetwork on TikTok">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.53.02C13.84 0 15.14.01 16.44 0c.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07Z"/></svg>
-        </a>
-      </div>
-      <div class="footer-links">
-        <a href="privacy-policy.html">Privacy Policy</a>
-        <a href="https://susnetwork.isroot.in/legal-notice">Legal Notice</a>
-        <a href="terms.html">Terms of Use</a>
-        <a class="github" href="https://github.com/SusNetwork" target="_blank" rel="noopener noreferrer">View on GitHub →</a>
-      </div>
+  <div class="container footer-inner">
+    <span>SusNetwork</span>
+    <div class="footer-links">
+      <a href="privacy-policy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Use</a>
+      <a href="https://github.com/SusNetwork" target="_blank" rel="noopener noreferrer">GitHub</a>
     </div>
-    <div class="container">
-      <p class="disclaimer">SusNetwork is not affiliated with Innersloth LLC or the Among Us franchise. Among Us and all related elements belong to their respective owners.</p>
-    </div>
-  </footer>
+  </div>
+</footer>
 
 <script>
   const particles = document.getElementById("particles");
