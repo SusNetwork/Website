@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SusNetwork - My account</title>
-  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
   <link rel="icon" type="image/png" href="https://avatars.githubusercontent.com/u/351146476?s=200&v=4">
   <style>
     *{box-sizing:border-box;margin:0;padding:0}
@@ -54,7 +54,11 @@
     .label-row label{margin:0}
     .link-btn{background:none;border:none;padding:0;color:#7bb0ff;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;text-decoration:underline}
     .link-btn:hover{color:#a9ccff}
-    .captcha{margin-top:20px;display:flex;justify-content:flex-start}
+    .cf-overlay{position:fixed;inset:0;z-index:100;background:rgba(120,128,140,.55);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;padding:20px}
+    .cf-box{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;background:#0c131e;border:1px solid #25364e;border-radius:14px;padding:26px 30px;min-width:360px;max-width:calc(100% - 40px);box-shadow:0 20px 50px rgba(0,0,0,.45)}
+    .cf-box h3{font-size:16px;font-weight:650;color:#f1f5fa}
+    .cf-box .msg{min-height:0}
+    .cf-box .btn{min-width:120px}
     .btn-block{margin-top:18px;padding:11px 16px;font-size:14px}
     .section-divider{height:1px;background:#172131;margin:22px 0}
     .danger-zone{display:flex;align-items:center;justify-content:space-between;gap:22px}
@@ -182,8 +186,7 @@
             </div>
             <label for="new_password">New password</label>
             <input id="new_password" type="password" name="new_password" required minlength="8" maxlength="128" autocomplete="new-password" placeholder="At least 8 characters">
-            <div class="captcha"><div class="cf-turnstile" data-sitekey="0x4AAAAAAGJDCCWogCokObwT" data-theme="dark" data-callback="onPwCaptcha" data-expired-callback="offPwCaptcha" data-error-callback="offPwCaptcha"></div></div>
-            <button id="pw-btn" class="btn primary btn-block" type="submit" disabled>Save password</button>
+            <button id="pw-btn" class="btn primary btn-block" type="submit">Save password</button>
             <p id="pw-msg" class="msg" role="status" aria-live="polite"></p>
           </form>
         </div>
@@ -219,8 +222,7 @@
               <label for="new_code">New friend code</label>
               <input id="new_code" type="text" name="friend_code" required pattern="[a-z]{6,10}#[0-9]{4}" placeholder="newname#1234" title="6 to 10 lowercase letters, then # and 4 digits">
               <p class="hint">You can change your friend code once. Your old code will be released immediately.</p>
-              <div class="captcha"><div class="cf-turnstile" data-sitekey="0x4AAAAAAGJDCCWogCokObwT" data-theme="dark" data-callback="onChangeCaptcha" data-expired-callback="offChangeCaptcha" data-error-callback="offChangeCaptcha"></div></div>
-              <button id="change-btn" class="btn primary btn-block" type="submit" disabled>Update friend code</button>
+              <button id="change-btn" class="btn primary btn-block" type="submit">Update friend code</button>
               <p id="change-msg" class="msg" role="status" aria-live="polite"></p>
             </form>
           </div>
@@ -269,6 +271,14 @@
       <p class="disclaimer">SusNetwork is not affiliated with Innersloth LLC or the Among Us franchise. Among Us and all related elements belong to their respective owners.</p>
     </div>
   </footer>
+  <div id="cf-overlay" class="cf-overlay" hidden>
+    <div class="cf-box">
+      <h3 id="cf-title">Verification</h3>
+      <div id="cf-widget"></div>
+      <p id="cf-msg" class="msg" role="status" aria-live="polite"></p>
+      <button id="cf-cancel" class="btn" type="button">Cancel</button>
+    </div>
+  </div>
   <script>
     const API = 'https://api.susnetwork.isroot.in';
     const $ = (id) => document.getElementById(id);
@@ -444,8 +454,60 @@
       $('pw-code-wrap').hidden = !on;
       $('pw-current-wrap').hidden = on || !$('pw-current-wrap').dataset.hasPw;
     }
-    function onPwCaptcha() { $('pw-btn').disabled = false; }
-    function offPwCaptcha() { $('pw-btn').disabled = true; }
+
+    let cfWidgetId = null;
+    let cfOnToken = null;
+    function cfOpen(title, onToken) {
+      cfOnToken = onToken;
+      $('cf-title').textContent = title;
+      $('cf-msg').textContent = '';
+      $('cf-msg').className = 'msg';
+      $('cf-overlay').hidden = false;
+      let tries = 0;
+      const start = () => {
+        if (window.turnstile) {
+          if (cfWidgetId === null) {
+            cfWidgetId = turnstile.render('#cf-widget', {
+              sitekey: '0x4AAAAAAGJDCCWogCokObwT',
+              theme: 'dark',
+              callback: (token) => {
+                const cb = cfOnToken;
+                cfClose();
+                if (cb) cb(token);
+              },
+              'expired-callback': () => {
+                $('cf-msg').textContent = 'Verification expired, try again.';
+                $('cf-msg').className = 'msg err';
+              },
+              'error-callback': () => {
+                $('cf-msg').textContent = 'Verification failed, close and try again.';
+                $('cf-msg').className = 'msg err';
+              },
+            });
+          } else {
+            turnstile.reset(cfWidgetId);
+          }
+          return;
+        }
+        tries++;
+        if (tries < 80) {
+          setTimeout(start, 150);
+        } else {
+          $('cf-msg').textContent = 'Verification is not available. Check your connection.';
+          $('cf-msg').className = 'msg err';
+        }
+      };
+      start();
+    }
+    function cfClose() {
+      cfOnToken = null;
+      $('cf-overlay').hidden = true;
+      if (window.turnstile && cfWidgetId !== null) turnstile.reset(cfWidgetId);
+    }
+    $('cf-cancel').addEventListener('click', cfClose);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !$('cf-overlay').hidden) cfClose();
+    });
 
     $('pw-banner-btn').addEventListener('click', () => {
       $('password-panel').scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -470,54 +532,81 @@
       }
     });
 
-    $('pw-form').addEventListener('submit', async (e) => {
+    $('pw-form').addEventListener('submit', (e) => {
       e.preventDefault();
       const msg = $('pw-msg');
       msg.textContent = '';
       msg.className = 'msg';
-      const data = {
-        new_password: $('new_password').value
-      };
+      const newPw = $('new_password').value;
+      if (!newPw) {
+        msg.textContent = 'Enter a new password.';
+        msg.className = 'msg err';
+        $('new_password').focus();
+        return;
+      }
+      if (newPw.length < 8) {
+        msg.textContent = 'Password must be at least 8 characters.';
+        msg.className = 'msg err';
+        $('new_password').focus();
+        return;
+      }
       if (pwResetMode) {
-        data.code = $('reset_code').value.trim();
-      } else {
-        data.current_password = $('current_password').value;
+        if (!/^[0-9]{6}$/.test($('reset_code').value.trim())) {
+          msg.textContent = 'Enter the 6-digit code from your email.';
+          msg.className = 'msg err';
+          $('reset_code').focus();
+          return;
+        }
+      } else if ($('pw-current-wrap').dataset.hasPw && !$('current_password').value) {
+        msg.textContent = 'Enter your current password.';
+        msg.className = 'msg err';
+        $('current_password').focus();
+        return;
       }
-      const widget = document.querySelector('#pw-form .cf-turnstile');
-      if (widget && widget.querySelector('input[name="cf-turnstile-response"]')) {
-        data['cf-turnstile-response'] = widget.querySelector('input[name="cf-turnstile-response"]').value;
-      }
-      $('pw-btn').disabled = true;
-      const r = await api('POST', pwResetMode ? '/account/password/reset' : '/account/password', data);
-      msg.textContent = r.data.message;
-      msg.className = r.ok ? 'msg ok' : 'msg err';
-      if (r.ok) {
-        $('current_password').value = '';
-        $('new_password').value = '';
-        $('reset_code').value = '';
-        load();
-      }
-      if (window.turnstile) turnstile.reset(widget);
+      cfOpen($('pw-btn').textContent, async (token) => {
+        const data = { new_password: newPw };
+        if (pwResetMode) {
+          data.code = $('reset_code').value.trim();
+        } else {
+          data.current_password = $('current_password').value;
+        }
+        data['cf-turnstile-response'] = token;
+        $('pw-btn').disabled = true;
+        const r = await api('POST', pwResetMode ? '/account/password/reset' : '/account/password', data);
+        $('pw-btn').disabled = false;
+        msg.textContent = r.data.message;
+        msg.className = r.ok ? 'msg ok' : 'msg err';
+        if (r.ok) {
+          $('current_password').value = '';
+          $('new_password').value = '';
+          $('reset_code').value = '';
+          load();
+        }
+      });
     });
 
-    function onChangeCaptcha() { $('change-btn').disabled = false; }
-    function offChangeCaptcha() { $('change-btn').disabled = true; }
-
-    $('change-form').addEventListener('submit', async (e) => {
+    $('change-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      const data = Object.fromEntries(new FormData(e.target));
-      data.friend_code = data.friend_code.trim().toLowerCase();
-
-      $('change-btn').disabled = true;
-      const r = await api('POST', '/account/friend-code', data);
-      $('change-msg').textContent = r.data.message;
-      $('change-msg').className = r.ok ? 'msg ok' : 'msg err';
-
-      if (window.turnstile) turnstile.reset();
-      if (r.ok) {
-        e.target.reset();
-        load();
-      }
+      const form = e.target;
+      const msg = $('change-msg');
+      msg.textContent = '';
+      msg.className = 'msg';
+      if (!form.reportValidity()) return;
+      const code = form.friend_code.value.trim().toLowerCase();
+      cfOpen('Update friend code', async (token) => {
+        $('change-btn').disabled = true;
+        const r = await api('POST', '/account/friend-code', {
+          friend_code: code,
+          'cf-turnstile-response': token,
+        });
+        $('change-btn').disabled = false;
+        msg.textContent = r.data.message;
+        msg.className = r.ok ? 'msg ok' : 'msg err';
+        if (r.ok) {
+          form.reset();
+          load();
+        }
+      });
     });
 
     $('delete-btn').addEventListener('click', async () => {
