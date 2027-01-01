@@ -433,7 +433,6 @@
       denied: 'Authorization was cancelled.',
       code: 'No authorization code was returned.',
       exchange: 'Could not verify the account with the provider.',
-      taken: 'This account is already linked to another SusNetwork account.',
       gone: 'Account not found.',
       server: 'Internal error.'
     };
@@ -442,8 +441,10 @@
       const err = params.get('link_error');
       if (!err) return;
       const [provider, reason] = err.split(':');
-      const name = provider === 'discord' ? 'Discord' : provider === 'microsoft' ? 'Microsoft' : provider === 'tiktok' ? 'TikTok' : provider;
-      $('link-msg').textContent = name + ': ' + (linkErrors[reason] || 'Could not link the account.');
+      const name = provider === 'discord' ? 'Discord' : provider === 'microsoft' ? 'Microsoft' : provider === 'tiktok' ? 'TikTok' : provider === 'google' ? 'Google' : provider;
+      $('link-msg').textContent = reason === 'taken'
+        ? 'This ' + name + ' account is already linked to another account.'
+        : name + ': ' + (linkErrors[reason] || 'Could not link the account.');
       $('link-msg').className = 'msg err';
       history.replaceState(null, '', location.pathname + location.search);
     }
@@ -514,22 +515,24 @@
       $('new_password').focus({ preventScroll: true });
     });
 
-    $('pw-forgot-btn').addEventListener('click', async () => {
+    $('pw-forgot-btn').addEventListener('click', () => {
       const msg = $('pw-msg');
       msg.textContent = '';
       msg.className = 'msg';
-      $('pw-forgot-btn').disabled = true;
-      const r = await api('POST', '/account/password/forgot', {});
-      $('pw-forgot-btn').disabled = false;
-      msg.textContent = r.data.message;
-      msg.className = r.ok ? 'msg ok' : 'msg err';
-      if (r.ok) {
-        $('current_password').value = '';
-        setPwResetMode(true);
-        $('pw-code-wrap').hidden = false;
-        $('pw-current-wrap').hidden = true;
-        $('reset_code').focus();
-      }
+      cfOpen('Original password forgot?', async (token) => {
+        $('pw-forgot-btn').disabled = true;
+        const r = await api('POST', '/account/password/forgot', { 'cf-turnstile-response': token });
+        $('pw-forgot-btn').disabled = false;
+        msg.textContent = r.data.message;
+        msg.className = r.ok ? 'msg ok' : 'msg err';
+        if (r.ok) {
+          $('current_password').value = '';
+          setPwResetMode(true);
+          $('pw-code-wrap').hidden = false;
+          $('pw-current-wrap').hidden = true;
+          $('reset_code').focus();
+        }
+      });
     });
 
     $('pw-form').addEventListener('submit', (e) => {
