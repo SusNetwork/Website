@@ -43,7 +43,7 @@
     p.sub{color:#9eabbc;font-size:15px;margin-bottom:26px}
 
     label{display:block;margin:16px 0 6px;font-size:13px;font-weight:600;color:#aeb9c9}
-    input[type=email],input[type=text]{width:100%;padding:11px 13px;border-radius:9px;border:1px solid #25364e;background:#080d16;color:inherit;font-size:15px;font-family:inherit;transition:border-color .2s,box-shadow .2s}
+    input[type=email],input[type=text],input[type=password]{width:100%;padding:11px 13px;border-radius:9px;border:1px solid #25364e;background:#080d16;color:inherit;font-size:15px;font-family:inherit;transition:border-color .2s,box-shadow .2s}
     input:focus{outline:none;border-color:#527fbd;box-shadow:0 0 0 3px rgba(82,127,189,.18)}
     input::placeholder{color:#56657a}
 
@@ -180,6 +180,9 @@
           <label id="email-label" for="email">Email address</label>
           <input id="email" type="email" name="email" required autocomplete="email">
 
+          <label id="password-label" for="password">Password</label>
+          <input id="password" type="password" name="password" required minlength="8" autocomplete="new-password">
+
           <label for="friend_code">Desired friend code</label>
           <input id="friend_code" type="text" name="friend_code" required
                  pattern="[a-z]{6,10}#[0-9]{4}" placeholder="myname#1234"
@@ -271,6 +274,9 @@
       document.getElementById('email-label').hidden = true;
       document.getElementById('email').hidden = true;
       document.getElementById('email').required = false;
+      document.getElementById('password-label').hidden = true;
+      document.getElementById('password').hidden = true;
+      document.getElementById('password').required = false;
       document.querySelector('.captcha').hidden = true;
       document.getElementById(pendingProvider + '-note').hidden = false;
       btn.disabled = false;
@@ -290,6 +296,7 @@
         path = '/register/' + pendingProvider;
         data.pending_token = pendingToken;
         delete data.email;
+        delete data.password;
       }
 
       btn.disabled = true;
