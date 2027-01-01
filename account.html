@@ -188,14 +188,27 @@
           </form>
         </div>
         <div class="panel">
-          <div class="panel-heading"><div><h2>Linked sign-in accounts</h2><p class="panel-intro">Connect Discord or Microsoft to sign in to this account with them.</p></div></div>
+          <div class="panel-heading"><div><h2>Linked sign-in accounts</h2><p class="panel-intro">Connect Discord, Microsoft or TikTok to sign in to this account with them.</p></div></div>
           <div class="link-row">
             <div class="link-info"><strong>Discord</strong> <span id="link-discord-state" class="link-state">Not linked</span></div>
-            <button id="link-discord-btn" class="btn primary" type="button">Connect Discord</button>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <button id="link-discord-btn" class="btn primary" type="button">Connect Discord</button>
+              <button id="unlink-discord-btn" class="btn" type="button" hidden>Disconnect</button>
+            </div>
           </div>
           <div class="link-row">
-            <div class="link-info"><strong>Microsoft</strong> <span id="link-ms-state" class="link-state">Not linked</span></div>
-            <button id="link-ms-btn" class="btn primary" type="button">Connect Microsoft</button>
+            <div class="link-info"><strong>Microsoft</strong> <span id="link-microsoft-state" class="link-state">Not linked</span></div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <button id="link-microsoft-btn" class="btn primary" type="button">Connect Microsoft</button>
+              <button id="unlink-microsoft-btn" class="btn" type="button" hidden>Disconnect</button>
+            </div>
+          </div>
+          <div class="link-row">
+            <div class="link-info"><strong>TikTok</strong> <span id="link-tiktok-state" class="link-state">Not linked</span></div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <button id="link-tiktok-btn" class="btn primary" type="button">Connect TikTok</button>
+              <button id="unlink-tiktok-btn" class="btn" type="button" hidden>Disconnect</button>
+            </div>
           </div>
           <p id="link-msg" class="msg" role="status" aria-live="polite"></p>
         </div>
@@ -337,8 +350,22 @@
 
       $('link-discord-state').textContent = r.data.discord_username ? 'Linked as @' + r.data.discord_username : 'Not linked';
       $('link-discord-btn').textContent = r.data.discord_username ? 'Relink Discord' : 'Connect Discord';
-      $('link-ms-state').textContent = r.data.microsoft_username ? 'Linked as ' + r.data.microsoft_username : 'Not linked';
-      $('link-ms-btn').textContent = r.data.microsoft_username ? 'Relink Microsoft' : 'Connect Microsoft';
+      $('link-microsoft-state').textContent = r.data.microsoft_username ? 'Linked as ' + r.data.microsoft_username : 'Not linked';
+      $('link-microsoft-btn').textContent = r.data.microsoft_username ? 'Relink Microsoft' : 'Connect Microsoft';
+      const original = r.data.signup_provider || '';
+      const linkInfo = [
+        ['discord', 'Discord', r.data.discord_username, '@'],
+        ['microsoft', 'Microsoft', r.data.microsoft_username, ''],
+        ['tiktok', 'TikTok', r.data.tiktok_username, '@'],
+      ];
+      for (const [p, label, username, prefix] of linkInfo) {
+        const isOriginal = original === p;
+        $('link-' + p + '-state').textContent = username
+          ? 'Linked as ' + prefix + username + (isOriginal ? ' (sign-up method)' : '')
+          : 'Not linked';
+        $('link-' + p + '-btn').textContent = username ? 'Relink ' + label : 'Connect ' + label;
+        $('unlink-' + p + '-btn').hidden = !username || isOriginal;
+      }
 
       const hasPw = !!r.data.has_password;
       $('pw-banner').hidden = hasPw;
@@ -373,7 +400,23 @@
     }
 
     $('link-discord-btn').addEventListener('click', () => startLink('discord'));
-    $('link-ms-btn').addEventListener('click', () => startLink('microsoft'));
+    $('link-microsoft-btn').addEventListener('click', () => startLink('microsoft'));
+    $('link-tiktok-btn').addEventListener('click', () => startLink('tiktok'));
+
+    async function unlinkProvider(provider) {
+      const label = provider === 'discord' ? 'Discord' : provider === 'microsoft' ? 'Microsoft' : provider === 'tiktok' ? 'TikTok' : provider;
+      if (!confirm('Disconnect ' + label + ' from your account?')) return;
+      const msg = $('link-msg');
+      msg.textContent = '';
+      msg.className = 'msg';
+      const r = await api('DELETE', '/account/links/' + provider, {});
+      msg.textContent = r.data.message;
+      msg.className = r.ok ? 'msg ok' : 'msg err';
+      if (r.ok) load();
+    }
+    $('unlink-discord-btn').addEventListener('click', () => unlinkProvider('discord'));
+    $('unlink-microsoft-btn').addEventListener('click', () => unlinkProvider('microsoft'));
+    $('unlink-tiktok-btn').addEventListener('click', () => unlinkProvider('tiktok'));
 
     const linkErrors = {
       state: 'The link request expired. Try again.',
@@ -389,7 +432,7 @@
       const err = params.get('link_error');
       if (!err) return;
       const [provider, reason] = err.split(':');
-      const name = provider === 'discord' ? 'Discord' : provider === 'microsoft' ? 'Microsoft' : provider;
+      const name = provider === 'discord' ? 'Discord' : provider === 'microsoft' ? 'Microsoft' : provider === 'tiktok' ? 'TikTok' : provider;
       $('link-msg').textContent = name + ': ' + (linkErrors[reason] || 'Could not link the account.');
       $('link-msg').className = 'msg err';
       history.replaceState(null, '', location.pathname + location.search);
